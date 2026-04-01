@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMBERLYTICS - AI Mango Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .insights-section {
+            padding: 2rem 0;
+            background-color: #f9f9f9;
+            border-radius: 1rem;
+            margin: 2rem 0;
+            display: none;
+        }
+        
+        .insights-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            background: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .insights-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .insights-title {
+            font-size: 1.8rem;
+            color: #2196F3;
+            margin: 0;
+        }
+        
+        .insight-card {
+            background: #fff;
+            border-radius: 0.8rem;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #2196F3;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .insight-card h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.2rem;
+        }
+        
+        .insight-card p {
+            margin-bottom: 0;
+            color: #555;
+        }
+        
+        .quality-meter {
+            margin: 1.5rem 0;
+            background: #eee;
+            height: 0.8rem;
+            border-radius: 0.4rem;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .quality-value {
+            height: 100%;
+            background: linear-gradient(90deg, #2196F3, #2196F3);
+            border-radius: 0.4rem;
+            transition: width 1s ease-in-out;
+        }
+        
+        .action-btn-section {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .primary-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,107,0,0.2);
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #4CAF50;
+            border: 2px solid #4CAF50;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .secondary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .dark-mode .insights-section {
+            background-color:rgb(8, 8, 8);
+        }
+        
+        .dark-mode .insights-container {
+            background: #333;
+        }
+        
+        .dark-mode .insight-card {
+            background:rgb(10, 10, 10);
+            border-color: #2196F3;
+        }
+        
+        .dark-mode .insight-card h3 {
+            color: #f0f0f0;
+        }
+        
+        .dark-mode .insight-card p {
+            color: #ddd;
+        }
+        
+        .dark-mode .insights-title {
+            color: #2196F3;
+        }
+        
+        .dark-mode .quality-meter {
+            background: #444;
+        }
+        
+        .dark-mode .secondary-btn {
+            background: #333;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theme-toggle">
+        <input type="checkbox" id="darkMode" class="toggle-input">
+        <label for="darkMode" class="toggle-label">
+            <i class="fas fa-moon"></i>
+            <i class="fas fa-sun"></i>
+        </label>
+    </div>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1 id="amberlytics-title">Amberlytics</h1>
+            <p class="subtitle">ML based mango sorting, grading, and location based pricing</p>
+            
+            <div class="stats-container">
+                <div class="stat-block">
+                    <span class="stat-number">95%+</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+                <div class="stat-block">
+                    <span class="stat-number">14+</span>
+                    <span class="stat-label">Mango Varieties</span>
+                </div>
+                <div class="stat-block">
+                    <span class="stat-number">1500+</span>
+                    <span class="stat-label">Images Processed</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="features section">
+        <h2 class="section-title">Advanced Features</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-brain"></i>
+                <h3>AI-Powered Analysis</h3>
+                <p>Utilizes deep learning for precise mango classification and grading.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-microchip"></i>
+                <h3>Machine Learning Models</h3>
+                <p>Leverages CNN, VGG16, MobileNet, EfficientNet & ResNet50 for superior image recognition.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>High Accuracy</h3>
+                <p>Achieves over 95%+ accuracy in mango classification using optimized training.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-sync-alt"></i>
+                <h3>Real-Time Processing</h3>
+                <p>Instantly classifies mangoes and provides quality assessment on the go.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-image"></i>
+                <h3>Advanced Image Processing</h3>
+                <p>Uses data augmentation techniques like flipping, rotation, and zoom.</p>
+            </div>
+            </div>
+        </div>
+    </section>    
+
+    <section class="performance section">
+        <h2 class="section-title">Model Performance</h2>
+        <div class="metrics-container">
+            <div class="graph-container">
+                <img src="static/images/accuracy_graph.png" alt="Accuracy Graph" class="accuracy-graph">
+                <div class="graph-overlay">
+                    <h3>Training Metrics</h3>
+                    <ul>
+                        <li>Epochs: 35</li>
+                        <li>Final Accuracy: 95.2%</li>
+                        <li>Validation Split: 20%</li>
+                        <li>Batch Size: 11</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="metrics-explanation">
+                <h3>Understanding the Results</h3>
+                <p>Our model achieved remarkable accuracy through:</p>
+                <ul>
+                    <li>Advanced CNN Architecture,</li>
+                    <li>Extensive Dataset Training,</li>
+                    <li>Regular Model Updates.</li>
+                </ul>
+
+                <h3>Machine Learning models used:</h3>
+                <p>EfficientNetB0, VGG16, ResNet50, Custom CNN, Transfer Learning.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="classification section">
+        <h2 class="section-title">Classify Your Mango</h2>
+        <div class="classification-container">
+            <div class="upload-instructions">
+                <h3>How It Works</h3>
+                <ol>
+                    <li>Simply upload a clear image of your mango</li>
+                    <li>Ensure proper lighting and focus</li>
+                    <li>Select the location accordingly</li>
+                    <li>Wait for the AI to analyze the Image</li>
+                    <li>Get detailed classification results</li>
+                </ol>
+            </div>
+            
+            <div class="location-box">
+                <h3>Select Your Location :</h3>
+            
+                <label for="countrySelect">Country:</label>
+                <input type="text" id="countrySelect" value="India" readonly class="clickable">
+            
+                <label for="stateSelect">State:</label>
+                <input type="text" id="stateSelect" value="Maharashtra" readonly class="clickable">
+            
+                <label for="citySelect">City:</label>
+                <select id="citySelect">
+                    <option value="Mumbai" class="highlight">Mumbai</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Nagpur">Nagpur</option>
+                    <option value="Nashik">Nashik</option>
+                    <option value="Thane">Thane</option>
+                    <option value="Navi Mumbai">Navi Mumbai</option>
+                    <option value="Kalyan-Dombivli">Kalyan-Dombivli</option>
+                    <option value="Vasai-Virar">Vasai-Virar</option>
+                    <option value="Aurangabad">Aurangabad</option>
+                    <option value="Solapur">Solapur</option>
+                    <option value="Amravati">Amravati</option>
+                    <option value="Kolhapur">Kolhapur</option>
+                    <option value="Sangli">Sangli</option>
+                    <option value="Jalgaon">Jalgaon</option>
+                    <option value="Akola">Akola</option>
+                    <option value="Latur">Latur</option>
+                    <option value="Dhule">Dhule</option>
+                    <option value="Ahmednagar">Ahmednagar</option>
+                    <option value="Chandrapur">Chandrapur</option>
+                    <option value="Parbhani">Parbhani</option>
+                    <option value="Ichalkaranji">Ichalkaranji</option>
+                    <option value="Jalna">Jalna</option>
+                    <option value="Ambernath">Ambarnath</option>
+                    <option value="Bhusawal">Bhusawal</option>
+                    <option value="Panvel">Panvel</option>
+                    <option value="Badlapur">Badlapur</option>
+                    <option value="Beed">Beed</option>
+                    <option value="Gondia">Gondia</option>
+                    <option value="Satara">Satara</option>
+                    <option value="Barshi">Barshi</option>
+                    <option value="Yavatmal">Yavatmal</option>
+                    <option value="Achalpur">Achalpur</option>
+                    <option value="Osmanabad">Osmanabad</option>
+                    <option value="Nandurbar">Nandurbar</option>
+                    <option value="Wardha">Wardha</option>
+                    <option value="Udgir">Udgir</option>
+                    <option value="Hinganghat">Hinganghat</option>
+                </select>                
+                </div>            
+            
+                <div class="upload-box" id="uploadBox">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag & Drop or Click to Upload</p>
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                </div>
+            
+                <button id="classifyBtn" class="classify-btn" style="display: none;">
+                    Classify Image
+                </button>
+            </div>            
+
+            <div id="results" class="results-container" style="display: none;">
+                <h3>Classification Results</h3>
+                <div class="result-details">
+                    <div class="result-item">
+                        <span class="label">Mango Type:</span>
+                        <span id="mangoType" class="value"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Confidence:</span>
+                        <span id="confidence" class="value"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Grade:</span>
+                        <span id="grade" class="value"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Ripeness:</span>
+                        <span id="ripeness" class="value"></span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Price Range:</span>
+                        <span id="priceRange" class="value"></span>
+                    </div>
+                </div>
+                
+                <div class="result-actions">
+                    <button id="shareBtn" class="action-btn">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                    <button id="viewInsightsBtn" class="action-btn">
+                        <i class="fas fa-lightbulb"></i> View Insights
+                    </button>
+                    <button id="refreshBtn" class="action-btn">
+                        <i class="fas fa-redo"></i> Try Another
+                    </button>
+                    <div class="feedback-btns">
+                        <button class="thumb-btn" id="thumbsUpBtn" data-feedback="up">
+                            <i class="fas fa-thumbs-up"></i>
+                        </button>
+                        <button class="thumb-btn" id="thumbsDownBtn" data-feedback="down">
+                            <i class="fas fa-thumbs-down"></i>
+                        </button>
+                    </div>                    
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="insightsSection" class="insights-section">
+        <div class="insights-container">
+            <div class="insights-header">
+                <h2 class="insights-title">Mango Insights</h2>
+                <div class="action-buttons">
+                    <button id="downloadReportBtn" class="secondary-btn">
+                        <i class="fas fa-file-download"></i> Download Report
+                    </button>
+                </div>
+            </div>
+            
+            <div id="qualityInsights" class="insights-group">
+                <div class="quality-meter">
+                    <div id="qualityValue" class="quality-value" style="width: 0%;"></div>
+                </div>
+                <div class="insight-card">
+                    <h3>Quality Assessment</h3>
+                    <p id="qualityText">Analyzing your mango's overall quality compared to market standards.</p>
+                </div>
+            </div>
+            
+            <div id="variantInsights" class="insights-group">
+                <div class="insight-card">
+                    <h3>Variety Profile</h3>
+                    <p id="variantText">Information about your specific mango variety and its unique characteristics.</p>
+                </div>
+            </div>
+            
+            <div id="marketInsights" class="insights-group">
+                <div class="insight-card">
+                    <h3>Market Insights</h3>
+                    <p id="marketText">Current market trends and pricing analysis for your mango variety.</p>
+                </div>
+            </div>
+            
+            <div id="storageInsights" class="insights-group">
+                <div class="insight-card">
+                    <h3>Storage Recommendations</h3>
+                    <p id="storageText">Best practices for storing your mango to maintain optimal quality.</p>
+                </div>
+            </div>
+            
+            <div id="nutritionInsights" class="insights-group">
+                <div class="insight-card">
+                    <h3>Nutritional Highlights</h3>
+                    <p id="nutritionText">Key nutritional benefits of your mango variety.</p>
+                </div>
+            </div>
+            
+            <div class="action-btn-section">
+                <button id="closeInsightsBtn" class="primary-btn">
+                    <i class="fas fa-arrow-up"></i> Back to Results
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        document.getElementById('darkMode').addEventListener('change', function() {
+            document.body.classList.toggle('dark-mode');
+        });
+        
+        document.getElementById("thumbsUpBtn").addEventListener("click", function () {
+            this.classList.add("active");
+            document.getElementById("thumbsDownBtn").classList.remove("active");
+            showNotification("Glad you liked it! Keep exploring!");
+        });
+        
+        document.getElementById("thumbsDownBtn").addEventListener("click", function () {
+            this.classList.add("active");
+            document.getElementById("thumbsUpBtn").classList.remove("active");
+            showNotification("Not impressed? Got it we'll do better!");
+        });
+        
+        document.getElementById("classifyBtn").addEventListener("click", function () {
+            document.getElementById("thumbsUpBtn").classList.remove("active");
+            document.getElementById("thumbsDownBtn").classList.remove("active");
+        });
+        
+        document.querySelectorAll(".feature-card").forEach(card => {
+            card.addEventListener("click", function (e) {
+                const ripple = document.createElement("span");
+                ripple.classList.add("ripple-effect");
+                ripple.style.left = `${e.clientX - this.offsetLeft}px`;
+                ripple.style.top = `${e.clientY - this.offsetTop}px`;
+        
+                this.appendChild(ripple);
+        
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+        
+        document.querySelectorAll(".clickable").forEach(input => {
+            input.addEventListener("click", function() {
+                showNotification("Functionality still in development!");
+                this.classList.add("click-effect");
+        
+                setTimeout(() => {
+                    this.classList.remove("click-effect");
+                }, 2000);
+            });
+        });
+        
+        const uploadBox = document.getElementById('uploadBox');
+        const imageInput = document.getElementById('imageInput');
+        const classifyBtn = document.getElementById('classifyBtn');
+        const results = document.getElementById('results');
+        const citySelect = document.getElementById('citySelect');
+        const actionButtons = document.getElementById('actionButtons');
+        
+        const notificationStyles = document.createElement('style');
+        notificationStyles.textContent = `
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 360px;
+        }
+        .notification {
+            background: white;
+            color: #333;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 16px;
+            animation: slide-in 0.3s ease-out forwards;
+            overflow: hidden;
+            position: relative;
+            transform: scale(1.2);
+        }
+        .notification.success {
+            border-left: 5px solid #4CAF50;
+        }
+        .notification.error {
+            border-left: 5px solid #F44336;
+        }
+        .notification.info {
+            border-left: 5px solid #2196F3;
+        }
+        .notification.warning {
+            border-left: 5px solid #FF9800;
+        }
+        .notification .close-btn {
+            background: transparent;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 18px;
+            margin-left: 12px;
+            padding: 0;
+        }
+        .notification .close-btn:hover {
+            color: #333;
+        }
+        .notification .progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+        .notification .progress-bar {
+            height: 100%;
+            width: 100%;
+            background: #2196F3;
+            animation: progress 2s linear forwards;
+        }
+        .notification.success .progress-bar {
+            background: #4CAF50;
+        }
+        .notification.error .progress-bar {
+            background: #F44336;
+        }
+        .notification.warning .progress-bar {
+            background: #FF9800;
+        }
+        @keyframes slide-in {
+            from {
+                transform: translateX(120%) scale(1.2);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) scale(1.2);
+                opacity: 1;
+            }
+        }
+        @keyframes slide-out {
+            from {
+                transform: translateX(0) scale(1.2);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(120%) scale(1.2);
+                opacity: 0;
+            }
+        }
+        @keyframes progress {
+            from {
+                width: 100%;
+            }
+            to {
+                width: 0%;
+            }
+        }
+        .share-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .share-content {
+            background-color: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 480px;
+            position: relative;
+        }
+        .dark-mode .share-content {
+            background-color: #333;
+            color: #fff;
+        }
+        .share-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 20px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            color: #777;
+        }
+        .dark-mode .share-close {
+            color: #ccc;
+        }
+        .share-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .share-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .share-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .share-option:hover {
+            background-color: #f5f5f5;
+        }
+        .dark-mode .share-option:hover {
+            background-color: #444;
+        }
+        .share-option i {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        .share-option span {
+            font-size: 14px;
+            text-align: center;
+        }
+        .share-link-container {
+            margin-top: 20px;
+        }
+        .share-link-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .dark-mode .share-link-input {
+            background-color: #444;
+            color: #fff;
+            border-color: #555;
+        }
+        .share-link-button {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .share-link-button:hover {
+            background-color: #0d8aee;
+        }
+        .share-success {
+            color: #4CAF50;
+            margin-top: 10px;
+            display: none;
+        }
+        `;
+        document.head.appendChild(notificationStyles);
+        
+        const insightsStyle = document.createElement('style');
+        insightsStyle.textContent = `
+        .insights-section {
+            padding: 2rem 0;
+            background-color: #f9f9f9;
+            border-radius: 0;
+            margin: 0;
+            display: none;
+            width: 100%;
+        }
+        
+        .insights-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 1.5rem;
+            background: #fff;
+            border-radius: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .dark-mode .insights-section {
+            background-color: #2a2a2a;
+        }
+        
+        .dark-mode .insights-container {
+            background: #333;
+        }
+        `;
+        document.head.appendChild(insightsStyle);
+    
+        function createShareModal() {
+            const modal = document.createElement('div');
+            modal.className = 'share-modal';
+            modal.id = 'shareModal';
+            
+            modal.innerHTML = `
+                <div class="share-content">
+                    <button class="share-close" id="closeShareModal">&times;</button>
+                    <div class="share-title">Share Results</div>
+                    <div class="share-options">
+                        <div class="share-option" id="shareWhatsapp">
+                            <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                            <span>WhatsApp</span>
+                        </div>
+                        <div class="share-option" id="shareTwitter">
+                            <i class="fab fa-twitter" style="color: #1DA1F2;"></i>
+                            <span>Twitter</span>
+                        </div>
+                        <div class="share-option" id="shareFacebook">
+                            <i class="fab fa-facebook" style="color: #4267B2;"></i>
+                            <span>Facebook</span>
+                        </div>
+                        <div class="share-option" id="shareEmail">
+                            <i class="fas fa-envelope" style="color: #DB4437;"></i>
+                            <span>Email</span>
+                        </div>
+                        <div class="share-option" id="shareSMS">
+                            <i class="fas fa-sms" style="color: #4CAF50;"></i>
+                            <span>SMS</span>
+                        </div>
+                        <div class="share-option" id="shareCopy">
+                            <i class="fas fa-copy" style="color: #607D8B;"></i>
+                            <span>Copy Text</span>
+                        </div>
+                    </div>
+                    <div class="share-link-container">
+                        <input type="text" class="share-link-input" id="shareLinkInput" readonly>
+                        <button class="share-link-button" id="copyLinkBtn">Copy Link</button>
+                        <div class="share-success" id="copySuccess">Link copied to clipboard!</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('closeShareModal').addEventListener('click', () => {
+                document.getElementById('shareModal').style.display = 'none';
+            });
+            
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('copyLinkBtn').addEventListener('click', () => {
+                const linkInput = document.getElementById('shareLinkInput');
+                linkInput.select();
+                navigator.clipboard.writeText(linkInput.value);
+                
+                const copySuccess = document.getElementById('copySuccess');
+                copySuccess.style.display = 'block';
+                setTimeout(() => {
+                    copySuccess.style.display = 'none';
+                }, 2000);
+            });
+            
+            return modal;
+        }
+        
+        function showNotification(message, type = '') {
+            let container = document.querySelector('.notification-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'notification-container';
+                document.body.appendChild(container);
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            notification.innerHTML = `
+                <div class="content">${message}</div>
+                <button class="close-btn">&times;</button>
+                <div class="progress">
+                    <div class="progress-bar"></div>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            const closeBtn = notification.querySelector('.close-btn');
+            closeBtn.addEventListener('click', () => {
+                closeNotification(notification);
+            });
+            
+            setTimeout(() => {
+                closeNotification(notification);
+            }, 2000);
+            
+            return notification;
+        }
+        
+        function closeNotification(notification) {
+            notification.style.animation = 'slide-out 0.3s ease-out forwards';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }
+        
+        function generateShareText() {
+            const mangoType = document.getElementById('mangoType').textContent;
+            const grade = document.getElementById('grade').textContent;
+            const confidence = document.getElementById('confidence').textContent;
+            const ripeness = document.getElementById('ripeness').textContent;
+            const priceRange = document.getElementById('priceRange').textContent;
+            const country = document.getElementById('countrySelect').value;
+            const state = document.getElementById('stateSelect').value;
+            const city = document.getElementById('citySelect').value;
+            
+            return `I just analyzed a ${mangoType} mango using Amberlytics! \n\nResults:\n• Grade: ${grade}\n• Ripeness: ${ripeness}\n• Confidence: ${confidence}\n• Price Range: ${priceRange}\n• Location: ${city}, ${state}, ${country}\n\nCheck out Amberlytics for your own analysis!`;
+        }
+        
+        function generateShareLink() {
+            return "http://127.0.0.1:5000";
+        }
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            const citySelect = document.getElementById('citySelect');
+            const stateSelect = document.getElementById('stateSelect');
+        
+            stateSelect.addEventListener('change', () => {
+                citySelect.selectedIndex = 0;
+            });
+        
+            if (actionButtons) {
+                actionButtons.style.display = 'none';
+            }
+            if (results) {
+                results.style.display = 'none';
+            }
+            
+            createShareModal();
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('share') === 'true') {
+                const mangoType = urlParams.get('type');
+                const grade = urlParams.get('grade');
+                const confidence = urlParams.get('confidence');
+                const ripeness = urlParams.get('ripeness');
+                const priceRange = urlParams.get('price');
+                const country = urlParams.get('country');
+                const state = urlParams.get('state');
+                const city = urlParams.get('city');
+                
+                if (mangoType && grade && confidence && ripeness && priceRange && country && state && city) {
+                    document.getElementById('mangoType').textContent = decodeURIComponent(mangoType);
+                    document.getElementById('grade').textContent = decodeURIComponent(grade);
+                    document.getElementById('confidence').textContent = decodeURIComponent(confidence);
+                    document.getElementById('ripeness').textContent = decodeURIComponent(ripeness);
+                    document.getElementById('priceRange').textContent = decodeURIComponent(priceRange);
+                    document.getElementById('countrySelect').value = decodeURIComponent(country);
+                    document.getElementById('stateSelect').value = decodeURIComponent(state);
+                    document.getElementById('citySelect').value = decodeURIComponent(city);
+                    
+                    if (results) {
+                        results.style.display = 'block';
+                    }
+                    
+                    if (actionButtons) {
+                        actionButtons.style.display = 'flex';
+                    }
+                }
+            }
+        });
+    
+        uploadBox.addEventListener('click', () => imageInput.click());
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            handleFile(file);
+        });
+        
+        citySelect.addEventListener('change', function () {
+            const selectedCity = this.value;
+            sessionStorage.setItem('selectedCity', selectedCity);
+            console.log("City changed to:", this.value);
+        });
+        
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            handleFile(file);
+        });
+        
+        function handleFile(file) {
+            if (file && file.type.startsWith('image/')) {
+                classifyBtn.style.display = 'block';
+                if (actionButtons) {
+                    actionButtons.style.display = 'none';
+                }
+                if (results) {
+                    results.style.display = 'none';
+                }
+                document.getElementById('insightsSection').style.display = 'none';
+            }
+        }
+        
+        classifyBtn.addEventListener('click', async () => {
+            if (!imageInput.files[0]) {
+                showNotification('❌ Please select an image to classify', 'error');
+                return;
+            }
+        
+            showNotification('🔍 Analyzing...');
+            classifyBtn.disabled = true; 
+        
+            try {
+                const formData = new FormData();
+                formData.append('file', imageInput.files[0]);
+                formData.append('city', sessionStorage.getItem('selectedCity') || "Mumbai");
+        
+                const response = await fetch('/classify', {
+                    method: 'POST',
+                    body: formData
+                });
+        
+                if (!response.ok) {
+                    showNotification('❌ Failed to communicate with the server', 'error');
+                    return;
+                }
+        
+                const data = await response.json();
+        
+                if (data.success) {
+                    document.getElementById('mangoType').textContent = data.mango_type;
+                    document.getElementById('confidence').textContent = `${data.confidence}%`;
+                    document.getElementById('grade').textContent = data.grade;
+                    document.getElementById('ripeness').textContent = data.ripeness;
+                    document.getElementById('priceRange').textContent = data.price_range;
+        
+                    if (results) {
+                        results.style.display = 'block';
+                    }
+        
+                    if (actionButtons) {
+                        actionButtons.style.display = 'flex';
+                    }
+        
+                    showNotification('✅ Analysis Complete!', 'success');
+                } else {
+                    showNotification(`❌ ${data.error}`, 'error');
+                }
+            } catch (error) {
+                console.error(error);
+                showNotification('❌ An error occurred', 'error');
+            } finally {
+                classifyBtn.disabled = false;
+            }
+        });
+        
+        document.getElementById('viewInsightsBtn').addEventListener('click', function() {
+            const mangoType = document.getElementById('mangoType').textContent;
+            const grade = document.getElementById('grade').textContent;
+            const confidence = parseFloat(document.getElementById('confidence').textContent);
+            
+            const qualityValue = document.getElementById('qualityValue');
+            qualityValue.style.width = confidence + '%';
+            
+            const qualityInsight = getQualityInsight(grade);
+            document.getElementById('qualityText').textContent = qualityInsight;
+            
+            const variantInsight = getVariantInsight(mangoType);
+            document.getElementById('variantText').textContent = variantInsight;
+            
+            const marketInsight = getMarketInsight(grade, mangoType);
+            document.getElementById('marketText').textContent = marketInsight;
+            
+            const storageInsight = getStorageInsight(grade);
+            document.getElementById('storageText').textContent = storageInsight;
+            
+            const nutritionInsight = getNutritionInsight(mangoType);
+            document.getElementById('nutritionText').textContent = nutritionInsight;
+            
+            document.getElementById('insightsSection').style.display = 'block';
+            document.getElementById('insightsSection').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        document.getElementById('closeInsightsBtn').addEventListener('click', function() {
+            document.getElementById('insightsSection').style.display = 'none';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        document.getElementById('downloadReportBtn').addEventListener('click', function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+    
+            const mangoType = document.getElementById('mangoType').textContent;
+            const grade = document.getElementById('grade').textContent;
+            const confidence = document.getElementById('confidence').textContent;
+            const qualityText = document.getElementById('qualityText').textContent;
+            const variantText = document.getElementById('variantText').textContent;
+            const marketText = document.getElementById('marketText').textContent;
+            const storageText = document.getElementById('storageText').textContent;
+            const nutritionText = document.getElementById('nutritionText').textContent;
+    
+            showNotification('📥 Preparing PDF Download...', 'info');
+    
+            setTimeout(() => {
+                doc.setFontSize(18);
+                doc.setTextColor(33, 33, 33);
+                doc.text('MANGO INSIGHTS REPORT', 105, 20, { align: 'center' });
+    
+                doc.setFontSize(12);
+                doc.setTextColor(66, 66, 66);
+    
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const margins = 20;
+                const lineHeight = 8;
+                let currentY = 40;
+    
+                function addSection(title, content) {
+                    doc.setFontSize(14);
+                    doc.setTextColor(33, 33, 33);
+                    doc.text(title, margins, currentY);
+                    currentY += lineHeight;
+    
+                    doc.setFontSize(10);
+                    doc.setTextColor(66, 66, 66);
+                    const splitText = doc.splitTextToSize(content, pageWidth - (margins * 2));
+                    doc.text(splitText, margins, currentY);
+                    currentY += (splitText.length * lineHeight) + 10;
+                }
+    
+                doc.setFontSize(12);
+                doc.text(`Mango Type: ${mangoType}`, margins, currentY);
+                currentY += lineHeight;
+                doc.text(`Grade: ${grade}`, margins, currentY);
+                currentY += lineHeight;
+                doc.text(`Confidence: ${confidence}`, margins, currentY);
+                currentY += lineHeight * 2;
+    
+                addSection('Quality Assessment', qualityText);
+                addSection('Variety Profile', variantText);
+                addSection('Market Insights', marketText);
+                addSection('Storage Recommendations', storageText);
+                addSection('Nutritional Highlights', nutritionText);
+    
+                doc.save(`Mango_Insights_${mangoType}_${new Date().toISOString().split('T')[0]}.pdf`);
+                
+                showNotification('✅ PDF Downloaded Successfully!', 'success');
+            }, 500);
+        });
+        
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            classifyBtn.style.display = 'none';
+            results.style.display = 'none';
+            document.getElementById('insightsSection').style.display = 'none';
+            imageInput.value = '';
+            
+            const uploadBox = document.getElementById('uploadBox');
+            if (uploadBox) {
+                uploadBox.style.border = '2px dashed #ccc';
+                uploadBox.innerHTML = '<i class="fas fa-cloud-upload-alt"></i><p>Drag & Drop or Click to Upload</p>';
+            }
+        });
+        
+document.getElementById('shareBtn').addEventListener('click', function() {
+    const shareModal = document.getElementById('shareModal');
+    const shareText = generateShareText();
+    const shareLink = generateShareLink();
+    
+    document.getElementById('shareLinkInput').value = shareLink;
+    
+    const copyBtn = document.getElementById('shareCopy');
+    
+    const copyHandler = function() {
+        const existingNotification = document.getElementById('copyNotification');
+        if (existingNotification) return;
+        
+        navigator.clipboard.writeText(shareText + '\n\n' + shareLink)
+            .then(() => {
+                const notification = document.createElement('div');
+                notification.id = 'copyNotification';
+                notification.style.backgroundColor = '#4CAF50';
+                notification.style.color = 'white';
+                notification.style.padding = '10px';
+                notification.style.borderRadius = '5px';
+                notification.style.position = 'absolute';
+                notification.style.bottom = '-50px';
+                notification.style.left = '50%';
+                notification.style.transform = 'translateX(-50%)';
+                notification.style.zIndex = '1000';
+                notification.textContent = '📋 Results copied to clipboard!';
+                
+                shareModal.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 2000);
+            })
+            .catch(() => {
+                const notification = document.createElement('div');
+                notification.id = 'copyNotification';
+                notification.style.backgroundColor = '#f44336';
+                notification.style.color = 'white';
+                notification.style.padding = '10px';
+                notification.style.borderRadius = '5px';
+                notification.style.position = 'absolute';
+                notification.style.bottom = '-50px';
+                notification.style.left = '50%';
+                notification.style.transform = 'translateX(-50%)';
+                notification.style.zIndex = '1000';
+                notification.textContent = '❌ Failed to copy results';
+                
+                shareModal.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 2000);
+            });
+    };
+    
+    copyBtn.removeEventListener('click', copyHandler);
+    copyBtn.addEventListener('click', copyHandler);
+    
+    shareModal.style.display = 'flex';
+});
+
+function getQualityInsight(grade) {
+    switch(grade) {
+        case 'A':
+            return "Premium quality mango with excellent appearance, flavor, and texture. Ideal for premium markets and direct consumption. Minimal to no defects.";
+        case 'B':
+            return "Good quality mango with minor defects in appearance. Suitable for regular retail and wholesale markets. Flavor and texture are generally good.";
+        case 'C':
+            return "Fair quality mango with noticeable defects. Best suited for processing, juicing, or local markets. May have some issues with flavor or texture.";
+        default:
+            return "Quality assessment is based on appearance, texture, and ripeness. Higher grades command better market prices.";
+    }
+}
+        
+        function getVariantInsight(type) {
+            const insights = {
+                "Alphonso": "Known as the 'King of Mangoes', Alphonso has a rich, creamy, tender texture and delicate, non-fibrous pulp with distinctive aroma and sweet flavor.",
+                "Ambika": "Ambika mangoes are characterized by their elongated shape and golden-yellow skin when ripe, offering a balance of sweetness and acidity with a smooth texture.",
+                "Banganpalli": "Also known as 'Safeda', this mango is fiberless with a sweet, mildly tangy flavor and attractive golden-yellow color when ripe.",
+                "Amrapali": "A hybrid of Dasheri and Neelum, Amrapali is known for its regular bearing habit and distinctive crimson blush with sweet, firm flesh.",
+                "Chausa": "Chausa has a distinctive fragrance with a delightfully sweet taste, smooth texture, and minimal fiber, making it perfect for direct consumption.",
+                "Dasheri": "Dasheri mangoes are known for their distinctive sweet aroma, fiber-free pulp, and aromatic sweetness with a medium-sized stone and vibrant yellow skin.",
+                "Himsagar": "Himsagar is prized for its excellent keeping quality, fiber-free flesh, and distinctive sweet-tangy flavor profile that's highly sought-after.",
+                "Kesar": "Named for its saffron-colored pulp, Kesar has a distinct aroma and sweet taste with minimal fiber and excellent shelf life.",
+                "Langra": "Langra mangoes have a distinctive turpentine flavor that mellows into sweetness when fully ripe, with pale yellow-green skin and fiber-free flesh.",
+                "Malgova": "Malgova is a large mango variety with sweet, aromatic flesh and minimal fiber, known for its excellent keeping quality and rich flavor.",
+                "Mallika": "A hybrid of Neelam and Dasheri, Mallika offers deep orange flesh with a rich, sweet taste and minimal fiber content.",
+                "Neelam": "Neelam mangoes are known for their excellent keeping quality, fiber-free texture, and perfectly balanced sweet-tangy flavor.",
+                "Raspuri": "Raspuri is treasured for its juicy, fiber-free flesh with a rich, sweet flavor and distinctive aroma that's perfect for juicing.",
+                "Totapuri": "Distinctive for its parrot beak-like shape, Totapuri offers a mild, less sweet flavor with firm flesh that works well in pickles and chutneys.",
+                "Vanraj": "Vanraj mangoes feature a unique flavor profile with hints of coconut, a creamy texture, and balanced sweetness making them a connoisseur's choice."
+            };
+            
+            return insights[type] || "This mango variety offers unique flavor characteristics and nutritional benefits. Quality assessment helps determine optimal use and market value.";
+        }
+        
+        function getMarketInsight(grade, type) {
+            const premiumTypes = ["Alphonso", "Kesar", "Chausa", "Banganpalli", "Himsagar"];
+            const processingTypes = ["Totapuri", "Raspuri", "Malgova"];
+            
+            let marketBase = "";
+            
+            if (premiumTypes.includes(type)) {
+                marketBase = `${type} is considered a premium variety with strong market demand. `;
+            } else if (processingTypes.includes(type)) {
+                marketBase = `${type} is commonly used in processing and has steady industrial demand. `;
+            } else {
+                marketBase = `${type} has a loyal consumer base in specific regional markets. `;
+            }
+            
+            switch(grade) {
+                case 'A':
+                    return marketBase + "With Grade A quality, this mango can command top prices in premium markets and export sectors. Current demand is high with limited supply of this quality.";
+                case 'B':
+                    return marketBase + "Grade B mangoes are in steady demand in mainstream retail channels. Price points are moderate with good profit margins for retailers and wholesalers.";
+                case 'C':
+                    return marketBase + "Grade C mangoes are typically channeled to processing, juice production, or local markets at value prices. Volume sales can offset lower per-unit pricing.";
+                default:
+                    return "Market conditions for mangoes vary by season, quality grade, and regional preferences. Premium varieties and grades command higher prices in export markets.";
+            }
+        }
+        
+        function getStorageInsight(grade) {
+            switch(grade) {
+                case 'A':
+                    return "Grade A mangoes are premium quality with excellent firmness and minimal defects. For optimal ripening, store them at room temperature (22-25°C) with good air circulation and away from direct sunlight. Once they reach desired ripeness, transfer to refrigeration (8-10°C) to slow down ripening and extend shelf life by 5-7 days. Maintain relative humidity at 85-90% to prevent dehydration. Avoid stacking to minimize bruising and handle gently during storage and transport.";
+                case 'B':
+                    return "Grade B mangoes are good quality but may have minor blemishes or slightly less firmness. Store at room temperature (22-25°C) for ripening over 2-4 days. After ripening, refrigerate at 8-10°C to extend shelf life by 3-5 days. Keep humidity levels at 85-90% to maintain freshness. Inspect regularly for ripeness and signs of overripeness. Handle with care and avoid placing heavy items on top to prevent damage.";
+                case 'C':
+                    return "Grade C mangoes have noticeable defects or soft spots and should be consumed or processed quickly. Store at room temperature (22-25°C) and use within 1-2 days for fresh consumption. For short-term storage, refrigerate at 8-10°C but expect a limited shelf life of 1-2 days. Suitable for juicing, purees, or cooking. Monitor closely for spoilage, and ensure good air circulation to reduce mold risks.";
+                default:
+                    return "For general mango storage: Unripe mangoes should be kept at room temperature (22-25°C) away from direct sunlight to promote even ripening. Once ripe, refrigerate them at 8-10°C to extend freshness for an additional 3-7 days depending on the variety and condition. Maintain relative humidity at 85-90% to prevent moisture loss and avoid stacking to reduce bruising and spoilage.";
+            }
+        }    
+        
+        function getNutritionInsight(type) {
+            const baseNutrition = "Mangoes are excellent sources of vitamins A and C, fiber, and antioxidants like quercetin and gallic acid. They support eye health, immune function, and digestive health. On average, mangoes provide about 60-70 kcal, 0.5-0.8g protein, 0.3-0.4g fat, and 14-18g carbohydrates per 100g. They are naturally low in fat and sodium and are cholesterol-free.";
+        
+            const varietalNutrition = {
+                "Alphonso": "Alphonso mangoes are high in beta-carotene and vitamin A (4800 IU per 100g). They provide 70 kcal, 0.6g protein, 0.4g fat, 17g carbohydrates, and 2g dietary fiber per 100g. Rich in antioxidants like quercetin and gallic acid, they support skin health, vision, and immunity. Potassium content is about 156mg per 100g.",
+                "Ambika": "Ambika mangoes provide 65 kcal, 0.5g protein, 0.3g fat, 16g carbohydrates, and 1.8g fiber per 100g. They are known for their balanced sweetness and high vitamin C (40mg) content, promoting collagen synthesis and skin health. Potassium levels are approximately 150mg per 100g.",
+                "Banganpalli": "Banganpalli mangoes contain 67 kcal, 0.4g protein, 0.3g fat, 16g carbohydrates, and 1.5g fiber per 100g. They are high in vitamin C (35mg) and folate (43mcg), supporting immune function and red blood cell formation. Known for low acidity, suitable for sensitive stomachs.",
+                "Amrapali": "Amrapali mangoes offer 66 kcal, 0.6g protein, 0.3g fat, 15g carbohydrates, and 2.5g fiber per 100g. They have higher antioxidant levels, including polyphenols and carotenoids, and are effective in promoting gut health and digestion due to their high fiber content.",
+                "Chausa": "Chausa mangoes have 68 kcal, 0.5g protein, 0.3g fat, 16g carbohydrates, and 1.7g fiber per 100g. They are rich in vitamin A (54mcg), boosting eye health. They are juicy and hydrating, containing about 83% water, making them ideal for hot climates.",
+                "Dasheri": "Dasheri mangoes contain 60 kcal, 0.8g protein, 0.4g fat, 14g carbohydrates, and 2.2g fiber per 100g. High in vitamin C (42mg) and low in calories, they are ideal for weight management. Contains flavonoids that have anti-inflammatory benefits.",
+                "Himsagar": "Himsagar mangoes provide 69 kcal, 0.7g protein, 0.4g fat, 17g carbohydrates, and 2g fiber per 100g. They are an excellent source of vitamin A (1080 IU) and vitamin C (39mg), supporting vision and immune health. Potassium content is 160mg per 100g.",
+                "Kesar": "Kesar mangoes have 65 kcal, 0.5g protein, 0.3g fat, 15g carbohydrates, and 1.9g fiber per 100g. They are rich in vitamin A (920 IU) and carotenoids, beneficial for eye and skin health. Contains iron (0.2mg), making them helpful in preventing anemia.",
+                "Langra": "Langra mangoes offer 61 kcal, 0.6g protein, 0.2g fat, 15g carbohydrates, and 2g fiber per 100g. They are high in vitamin C (40mg) and fiber, supporting digestion and boosting immunity. They have a lower sugar content, suitable for people monitoring glucose levels.",
+                "Malgova": "Malgova mangoes contain 72 kcal, 0.5g protein, 0.4g fat, 18g carbohydrates, and 1.6g fiber per 100g. They are known for their sweet flavor and are high in vitamin A (950 IU), aiding skin and eye health. They contain magnesium (10mg), which supports muscle and nerve function.",
+                "Mallika": "Mallika mangoes provide 64 kcal, 0.6g protein, 0.3g fat, 16g carbohydrates, and 2.3g fiber per 100g. They are rich in vitamin C (45mg) and polyphenols, acting as powerful antioxidants. Low glycemic index, making them suitable for diabetic-friendly diets.",
+                "Neelam": "Neelam mangoes have 63 kcal, 0.5g protein, 0.3g fat, 15g carbohydrates, and 1.8g fiber per 100g. They are a good source of vitamin A (750 IU) and vitamin C (30mg). Known for their pleasant aroma, they are high in potassium (150mg), supporting blood pressure regulation.",
+                "Raspuri": "Raspuri mangoes offer 66 kcal, 0.6g protein, 0.3g fat, 16g carbohydrates, and 2g fiber per 100g. High in beta-carotene and vitamin C (38mg), they promote immune health and skin regeneration. Contains calcium (11mg) for bone health.",
+                "Totapuri": "Totapuri mangoes have 62 kcal, 0.5g protein, 0.2g fat, 14g carbohydrates, and 2.1g fiber per 100g. Lower in sugar, they are ideal for calorie control. They are rich in vitamin C (40mg) and have citric acid, supporting digestion and detoxification.",
+                "Vanraj": "Vanraj mangoes contain 67 kcal, 0.6g protein, 0.3g fat, 15g carbohydrates, and 2g fiber per 100g. They are rich in vitamin C (42mg) and polyphenols. Their dense texture and high antioxidant levels make them beneficial for heart health."
+            };
+        
+            return varietalNutrition[type] || baseNutrition;
+        }    
+        
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            classifyBtn.style.display = 'none';
+            results.style.display = 'none';
+            document.getElementById('insightsSection').style.display = 'none';
+            imageInput.value = '';
+            
+            const uploadBox = document.getElementById('uploadBox');
+            if (uploadBox) {
+                uploadBox.style.border = '2px dashed #ccc';
+                uploadBox.innerHTML = '<i class="fas fa-cloud-upload-alt"></i><p>Drag & Drop or Click to Upload</p>';
+            }
+        });
+        
+        document.getElementById('shareBtn').addEventListener('click', function() {
+            const shareModal = document.getElementById('shareModal');
+            const shareText = generateShareText();
+            const shareLink = generateShareLink();
+            
+            document.getElementById('shareLinkInput').value = shareLink;
+            
+            document.getElementById('shareWhatsapp').addEventListener('click', function() {
+                window.open(`https://wa.me/?text=${encodeURIComponent(shareText + '\n\n' + shareLink)}`, '_blank');
+            });
+            
+            document.getElementById('shareTwitter').addEventListener('click', function() {
+                window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareLink)}`, '_blank');
+            });
+            
+            document.getElementById('shareFacebook').addEventListener('click', function() {
+                window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareLink)}`, '_blank');
+            });
+            
+            document.getElementById('shareEmail').addEventListener('click', function() {
+                window.open(`mailto:?subject=${encodeURIComponent('My Mango Analysis Results')}&body=${encodeURIComponent(shareText + '\n\n' + shareLink)}`, '_blank');
+            });
+            
+            document.getElementById('shareSMS').addEventListener('click', function() {
+                window.open(`sms:?body=${encodeURIComponent(shareText + '\n\n' + shareLink)}`, '_blank');
+            });
+            
+            document.getElementById('shareCopy').addEventListener('click', function() {
+                navigator.clipboard.writeText(shareText + '\n\n' + shareLink)
+                    .then(() => {
+                        showNotification("📋 Results copied to clipboard!", "success");
+                    })
+                    .catch(() => {
+                        showNotification("❌ Failed to copy results", "error");
+                    });
+            });
+            
+            shareModal.style.display = 'flex';
+        });
+    </script>
+    </body>
+    </html>
